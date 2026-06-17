@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CA Payment Event - Interactive Header</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="page">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <span>CA Engine</span>
+        <span class="chevron">›</span>
+        <span>CA Payment Event</span>
+        <span class="chevron">›</span>
+        <a href="#">View Details</a>
+      </nav>
+
+      <section class="status-shell" aria-label="Payment event status summary">
+        <button class="status-card is-active" type="button" data-step="0" data-tone="blue">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"></path><path d="M7 15v-4"></path><path d="M11 15V9"></path><path d="M15 15v-2"></path><path d="m7 9 3-2 3 3 4-4"></path></svg>
+            </span>
+            <span>Entitled Balance</span>
+          </span>
+          <span class="metric-row">
+            <strong class="counter" data-balance-role="entitled">18,000</strong>
+            <small>USD</small>
+          </span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+
+        <button class="status-card" type="button" data-step="1" data-tone="blue">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"></path><path d="M7 15h2"></path><path d="M7 11h2"></path><path d="m11 14 2-3 2 2 3-5"></path><path d="M16 8h2v2"></path></svg>
+            </span>
+            <span>Confirmed Balance</span>
+          </span>
+          <span class="metric-row">
+            <strong class="counter" data-balance-role="confirmed">20,000</strong>
+            <small>USD</small>
+          </span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+
+        <button class="status-card split-card" type="button" data-step="2" data-tone="green">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 19h16"></path><path d="M7 16V7"></path><path d="M5.5 13h3"></path><path d="M11 16V5"></path><path d="M9.5 9h3"></path><path d="M15 16V8"></path><path d="M13.5 12h3"></path><path d="M19 16v-5"></path><path d="M17.5 14h3"></path></svg>
+            </span>
+            <span>Position Recon</span>
+          </span>
+          <span class="split">
+            <span>
+              <em>Confirmed Balance</em>
+              <strong class="counter">3,917</strong><small>USD</small>
+            </span>
+            <span>
+              <em>CICC Total Position</em>
+              <strong class="counter">3,917</strong><small>USD</small>
+            </span>
+          </span>
+          <span class="badge"><i></i>Match</span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+
+        <button class="status-card split-card" type="button" data-step="3" data-tone="green">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 7h14v9H3z"></path><path d="M6 10h2"></path><circle cx="12" cy="11.5" r="1.8"></circle><path d="m15 18 2 2 4-5"></path></svg>
+            </span>
+            <span>Cash Recon</span>
+          </span>
+          <span class="split">
+            <span>
+              <em>Cash Statement</em>
+              <strong class="counter">3,917</strong><small>USD</small>
+            </span>
+            <span>
+              <em>Cash Net Amount</em>
+              <strong class="counter">3,917</strong><small>USD</small>
+            </span>
+          </span>
+          <span class="badge"><i></i>Match</span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+
+        <button class="status-card" type="button" data-step="4" data-tone="done">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v5h4"></path><path d="M9 11h5"></path><path d="m9 16 2 2 4-5"></path></svg>
+            </span>
+            <span>Voucher Gen</span>
+          </span>
+          <span class="completed">Completed</span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+      </section>
+
+      <section class="form-section">
+        <header>
+          <h1>General Informationx</h1>
+        </header>
+        <div class="field-grid">
+          <label>CAP ID<input value="295" readonly></label>
+          <label>Data Source<input value="SCB" readonly></label>
+          <label>Event ID<input value="XXXXX"></label>
+          <label>*Event Type<select><option>Please select</option></select></label>
+          <label>*Event Type<select><option>XXXXXXXXX</option></select></label>
+          <label>*Payment Type<select><option>XXXXXXXXX</option></select></label>
+          <label>CICC Bank Account<input value="XXXXX"></label>
+          <label>Event Status<select><option>XXXXXXXXX</option></select></label>
+          <label>*Security ID Type<select><option>XXXXXXXXX</option></select></label>
+          <label>*Security ID<div class="input-action"><input id="security-id" value="U51340012345"><button id="search-market" type="button" aria-label="Search Market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="m16.5 3.5 4 4L8 20H4v-4z"></path></svg><span>Search Market</span></button></div></label>
+          <label>Security Name<input id="security-name" value="CHINA PETROLEUM CHEMICAL CORP..." readonly></label>
+          <label>Market<select id="market" class="readonly-select" aria-readonly="true"><option>FIX</option></select></label>
+          <label>Record Date<input value="XXXXX"></label>
+          <label class="wide">Remark<input placeholder="Please enter"></label>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop" id="market-modal" aria-hidden="true">
+      <section class="market-dialog" role="dialog" aria-modal="true" aria-labelledby="market-dialog-title">
+        <header class="market-dialog-header">
+          <h2 id="market-dialog-title">Select Market And Security Name</h2>
+          <button class="dialog-close" type="button" aria-label="Close market dialog">×</button>
+        </header>
+        <div class="market-table" role="grid" aria-label="Market and security name options">
+          <div class="market-row market-head" role="row">
+            <div role="columnheader">Market</div>
+            <div role="columnheader">Security Name</div>
+          </div>
+          <button class="market-row is-selected" type="button" role="row" data-market="FIX" data-security-name="CHINA PETROLEUM CHEMICAL CORP 0% CB 24APR2014">
+            <span role="gridcell">FIX</span>
+            <span role="gridcell">CHINA PETROLEUM CHEMICAL CORP 0%<br>CB 24APR2014</span>
+          </button>
+          <button class="market-row" type="button" role="row" data-market="FIX" data-security-name="** INACTIVE** SINOPE 0 COUPON 24 APR 2014">
+            <span role="gridcell">FIX</span>
+            <span role="gridcell">** INACTIVE** SINOPE 0 COUPON 24<br>APR 2014</span>
+          </button>
+          <button class="market-row" type="button" role="row" data-market="FIX" data-security-name="** INACTIVE** CPC CORP 0% CB 24 APR2014">
+            <span role="gridcell">FIX</span>
+            <span role="gridcell">** INACTIVE** CPC CORP 0% CB<br>24 APR2014</span>
+          </button>
+          <button class="market-row" type="button" role="row" data-market="FIX" data-security-name="** INACTIVE** SINOPE 0 COUPON 24 APR 2014 (HKD)">
+            <span role="gridcell">FIX</span>
+            <span role="gridcell">** INACTIVE** SINOPE 0 COUPON 24<br>APR 2014 (HKD)</span>
+          </button>
+        </div>
+        <footer class="market-dialog-actions">
+          <button class="confirm-market" type="button">Confirm and Fetch Position</button>
+          <button class="cancel-market" type="button">Cancel</button>
+        </footer>
+      </section>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

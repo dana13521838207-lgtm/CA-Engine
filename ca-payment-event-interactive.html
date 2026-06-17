@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CA Payment Event - Interactive Header</title>
+    <style>
+:root {
+  color-scheme: light;
+  --page: #f3f7fb;
+  --panel: #ffffff;
+  --card: #edf5fc;
+  --line: #9ab4cc;
+  --text: #1d2b3c;
+  --muted: #7f96b0;
+  --blue: #176de6;
+  --green: #176de6;
+  --soft-green: #e4efff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 1080px;
+  background: var(--page);
+  color: var(--text);
+  font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page {
+  padding: 12px 20px 32px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  font-size: 13px;
+}
+
+.breadcrumb span:nth-child(3),
+.chevron {
+  color: #9aacbd;
+}
+
+.breadcrumb a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.status-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  overflow: hidden;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid #edf3f8;
+}
+
+.status-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 128px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, .9), transparent 48%),
+    var(--card);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease;
+}
+
+.status-card:hover,
+.status-card:focus-visible {
+  border-color: #4f8ed2;
+  box-shadow: 0 6px 14px rgba(23, 109, 230, .18);
+  outline: none;
+}
+
+.status-card:hover::after,
+.status-card:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(210, 229, 255, .58), rgba(234, 244, 255, .5));
+}
+
+.status-card:hover .icon,
+.status-card:focus-visible .icon {
+  color: var(--blue);
+}
+
+.status-card.is-active {
+  border-color: #1870e7;
+  box-shadow: 0 8px 16px rgba(23, 109, 230, .16);
+}
+
+.status-card.is-active[data-tone="green"],
+.status-card.is-active[data-tone="done"] {
+  border-color: #1870e7;
+  box-shadow: 0 8px 16px rgba(23, 109, 230, .16);
+}
+
+.status-card.is-passed::after,
+.status-card.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(29, 121, 231, .11), rgba(131, 183, 255, .12));
+  opacity: 1;
+}
+
+.status-card.is-active::after {
+  background: linear-gradient(135deg, rgba(205, 226, 255, .72), rgba(228, 240, 255, .58));
+}
+
+.card-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+
+.icon {
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  color: #8aa5c1;
+}
+
+.icon svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+
+.status-card.is-active .icon {
+  color: var(--blue);
+  animation: pop 420ms ease both;
+}
+
+.metric-row {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.counter,
+.completed {
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0;
+  transition: font-size 160ms ease;
+}
+
+.metric-row:hover .counter,
+.split > span:hover .counter {
+  font-size: 27px;
+}
+
+.counter.is-mismatch {
+  color: #d92d20;
+}
+
+.completed {
+  font-size: 16px;
+}
+
+.completed:hover {
+  font-size: 18px;
+}
+
+small {
+  color: #8da3bd;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.split-card {
+  gap: 9px;
+}
+
+.split {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+}
+
+.split > span {
+  position: relative;
+  padding: 0 10px;
+}
+
+.split > span + span {
+  border-left: 1px solid #d3e0ec;
+}
+
+em {
+  display: block;
+  margin-bottom: 8px;
+  color: #31475d;
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.split strong {
+  margin-right: 3px;
+  font-size: 18px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 20px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #dff4e9;
+  color: #1d683b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badge i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #0b7d3a;
+}
+
+.badge.done {
+  background: #eef3f8;
+  color: #26384c;
+}
+
+.shine {
+  position: absolute;
+  inset: -80px auto auto -80px;
+  width: 70px;
+  height: 240px;
+  background: rgba(255, 255, 255, .46);
+  filter: blur(6px);
+  transform: rotate(24deg) translateX(-90px);
+}
+
+.status-card.is-active .shine {
+  display: none;
+}
+
+.form-section {
+  margin-top: 10px;
+  padding: 14px 16px 16px;
+  background: var(--panel);
+  border: 1px solid #edf3f8;
+}
+
+.form-section header {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 14px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+label {
+  display: grid;
+  gap: 7px;
+  color: #333941;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+input,
+select {
+  width: 100%;
+  height: 33px;
+  border: 1px solid #a9bfd2;
+  border-radius: 2px;
+  background: #fbfdff;
+  color: #42566b;
+  font: inherit;
+  font-weight: 400;
+  padding: 0 8px;
+}
+
+input[readonly],
+.readonly-select {
+  background: #F2F5F7;
+  color: #42566b;
+  cursor: default;
+}
+
+.readonly-select {
+  pointer-events: none;
+}
+
+label.is-market-linked input,
+label.is-market-linked select {
+  border-color: #176de6;
+  background: #eaf4ff;
+  color: #176de6;
+  box-shadow: 0 0 0 2px rgba(23, 109, 230, .08);
+}
+
+.wide {
+  grid-column: span 3;
+}
+
+.input-action {
+  position: relative;
+  display: flex;
+}
+
+.input-action input {
+  padding-right: 132px;
+}
+
+.input-action button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 126px;
+  height: 31px;
+  border: 0;
+  border-left: 1px solid #d5e1ec;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.input-action button svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(24, 39, 55, .28);
+}
+
+.modal-backdrop.is-open {
+  display: flex;
+}
+
+.market-dialog {
+  width: min(520px, calc(100vw - 36px));
+  max-height: calc(100vh - 36px);
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(24, 39, 55, .24);
+}
+
+.market-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid #d8e0e6;
+}
+
+.market-dialog-header h2 {
+  margin: 0;
+  color: #1c2d3c;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.dialog-close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: #99a8b5;
+  cursor: pointer;
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.market-table {
+  margin: 16px 16px 0;
+  border-right: 1px solid #d5dee5;
+  border-left: 1px solid #d5dee5;
+}
+
+.market-row {
+  display: grid;
+  width: 100%;
+  min-height: 42px;
+  grid-template-columns: 96px 1fr;
+  border: 0;
+  border-bottom: 1px solid #d5dee5;
+  background: #fff;
+  color: #34495a;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.market-row > * {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-left: 1px solid #d5dee5;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.market-row > *:first-child {
+  border-left: 0;
+}
+
+.market-head {
+  min-height: 42px;
+  background: #eaf1f5;
+  cursor: default;
+}
+
+.market-head > * {
+  font-weight: 700;
+}
+
+.market-row:nth-child(odd):not(.market-head) {
+  background: #f4f7fa;
+}
+
+.market-row:hover:not(.market-head),
+.market-row.is-selected {
+  background: #eaf4ff;
+}
+
+.market-row:focus-visible {
+  outline: none;
+}
+
+.market-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 16px 14px;
+}
+
+.confirm-market,
+.cancel-market {
+  height: 34px;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.confirm-market {
+  min-width: 220px;
+  padding: 0 14px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.cancel-market {
+  min-width: 82px;
+  padding: 0 14px;
+  background: #dfe6ec;
+  color: #2d3339;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(.72);
+  }
+
+  70% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 1120px) {
+  body {
+    min-width: 0;
+  }
+
+  .status-shell {
+    grid-template-columns: repeat(2, minmax(260px, 1fr));
+  }
+
+  .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wide {
+    grid-column: span 2;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <main class="page">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <span>CA Engine</span>
+        <span class="chevron">›</span>
+        <span>CA Payment Event</span>
+        <span class="chevron">›</span>
+        <a href="#">View Details</a>
+      </nav>
+
+      <section class="status-shell" aria-label="Payment event status summary">
+        <button class="status-card is-active" type="button" data-step="0" data-tone="blue">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"></path><path d="M7 15v-4"></path><path d="M11 15V9"></path><path d="M15 15v-2"></path><path d="m7 9 3-2 3 3 4-4"></path></svg>
+            </span>
+            <span>Entitled Balance</span>
+          </span>
+          <span class="metric-row">
+            <strong class="counter" data-balance-role="entitled">18,000</strong>
+            <small>USD</small>
+          </span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+
+        <button class="status-card" type="button" data-step="1" data-tone="blue">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"></path><path d="M7 15h2"></path><path d="M7 11h2"></path><path d="m11 14 2-3 2 2 3-5"></path><path d="M16 8h2v2"></path></svg>
+            </span>
+            <span>Confirmed Balance</span>
+          </span>
+          <span class="metric-row">
+            <strong class="counter" data-balance-role="confirmed">20,000</strong>
+            <small>USD</small>
+          </span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+
+        <button class="status-card split-card" type="button" data-step="2" data-tone="green">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 19h16"></path><path d="M7 16V7"></path><path d="M5.5 13h3"></path><path d="M11 16V5"></path><path d="M9.5 9h3"></path><path d="M15 16V8"></path><path d="M13.5 12h3"></path><path d="M19 16v-5"></path><path d="M17.5 14h3"></path></svg>
+            </span>
+            <span>Position Recon</span>
+          </span>
+          <span class="split">
+            <span>
+              <em>Confirmed Balance</em>
+              <strong class="counter">3,917</strong><small>USD</small>
+            </span>
+            <span>
+              <em>CICC Total Position</em>
+              <strong class="counter">3,917</strong><small>USD</small>
+            </span>
+          </span>
+          <span class="badge"><i></i>Match</span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+
+        <button class="status-card split-card" type="button" data-step="3" data-tone="green">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 7h14v9H3z"></path><path d="M6 10h2"></path><circle cx="12" cy="11.5" r="1.8"></circle><path d="m15 18 2 2 4-5"></path></svg>
+            </span>
+            <span>Cash Recon</span>
+          </span>
+          <span class="split">
+            <span>
+              <em>Cash Statement</em>
+              <strong class="counter">3,917</strong><small>USD</small>
+            </span>
+            <span>
+              <em>Cash Net Amount</em>
+              <strong class="counter">3,917</strong><small>USD</small>
+            </span>
+          </span>
+          <span class="badge"><i></i>Match</span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+
+        <button class="status-card" type="button" data-step="4" data-tone="done">
+          <span class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v5h4"></path><path d="M9 11h5"></path><path d="m9 16 2 2 4-5"></path></svg>
+            </span>
+            <span>Voucher Gen</span>
+          </span>
+          <span class="completed">Completed</span>
+          <span class="shine" aria-hidden="true"></span>
+        </button>
+      </section>
+
+      <section class="form-section">
+        <header>
+          <h1>General Informationx</h1>
+        </header>
+        <div class="field-grid">
+          <label>CAP ID<input value="295" readonly></label>
+          <label>Data Source<input value="SCB" readonly></label>
+          <label>Event ID<input value="XXXXX"></label>
+          <label>*Event Type<select><option>Please select</option></select></label>
+          <label>*Event Type<select><option>XXXXXXXXX</option></select></label>
+          <label>*Payment Type<select><option>XXXXXXXXX</option></select></label>
+          <label>CICC Bank Account<input value="XXXXX"></label>
+          <label>Event Status<select><option>XXXXXXXXX</option></select></label>
+          <label>*Security ID Type<select><option>XXXXXXXXX</option></select></label>
+          <label>*Security ID<div class="input-action"><input id="security-id" value="U51340012345"><button id="search-market" type="button" aria-label="Search Market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="m16.5 3.5 4 4L8 20H4v-4z"></path></svg><span>Search Market</span></button></div></label>
+          <label>Security Name<input id="security-name" value="CHINA PETROLEUM CHEMICAL CORP..." readonly></label>
+          <label>Market<select id="market" class="readonly-select" aria-readonly="true"><option>FIX</option></select></label>
+          <label>Record Date<input value="XXXXX"></label>
+          <label class="wide">Remark<input placeholder="Please enter"></label>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop" id="market-modal" aria-hidden="true">
+      <section class="market-dialog" role="dialog" aria-modal="true" aria-labelledby="market-dialog-title">
+        <header class="market-dialog-header">
+          <h2 id="market-dialog-title">Select Market And Security Name</h2>
+          <button class="dialog-close" type="button" aria-label="Close market dialog">×</button>
+        </header>
+        <div class="market-table" role="grid" aria-label="Market and security name options">
+          <div class="market-row market-head" role="row">
+            <div role="columnheader">Market</div>
+            <div role="columnheader">Security Name</div>
+          </div>
+          <button class="market-row is-selected" type="button" role="row" data-market="FIX" data-security-name="CHINA PETROLEUM CHEMICAL CORP 0% CB 24APR2014">
+            <span role="gridcell">FIX</span>
+            <span role="gridcell">CHINA PETROLEUM CHEMICAL CORP 0%<br>CB 24APR2014</span>
+          </button>
+          <button class="market-row" type="button" role="row" data-market="FIX" data-security-name="** INACTIVE** SINOPE 0 COUPON 24 APR 2014">
+            <span role="gridcell">FIX</span>
+            <span role="gridcell">** INACTIVE** SINOPE 0 COUPON 24<br>APR 2014</span>
+          </button>
+          <button class="market-row" type="button" role="row" data-market="FIX" data-security-name="** INACTIVE** CPC CORP 0% CB 24 APR2014">
+            <span role="gridcell">FIX</span>
+            <span role="gridcell">** INACTIVE** CPC CORP 0% CB<br>24 APR2014</span>
+          </button>
+          <button class="market-row" type="button" role="row" data-market="FIX" data-security-name="** INACTIVE** SINOPE 0 COUPON 24 APR 2014 (HKD)">
+            <span role="gridcell">FIX</span>
+            <span role="gridcell">** INACTIVE** SINOPE 0 COUPON 24<br>APR 2014 (HKD)</span>
+          </button>
+        </div>
+        <footer class="market-dialog-actions">
+          <button class="confirm-market" type="button">Confirm and Fetch Position</button>
+          <button class="cancel-market" type="button">Cancel</button>
+        </footer>
+      </section>
+    </div>
+    <script>
+const cards = Array.from(document.querySelectorAll(".status-card"));
+const note = document.querySelector(".status-note");
+const searchMarketButton = document.querySelector("#search-market");
+const marketModal = document.querySelector("#market-modal");
+const marketRows = Array.from(document.querySelectorAll(".market-row:not(.market-head)"));
+const closeMarketButton = document.querySelector(".dialog-close");
+const cancelMarketButton = document.querySelector(".cancel-market");
+const confirmMarketButton = document.querySelector(".confirm-market");
+const marketField = document.querySelector("#market");
+const securityNameField = document.querySelector("#security-name");
+const linkedMarketLabels = [securityNameField.closest("label"), marketField.closest("label")];
+const entitledBalance = document.querySelector('[data-balance-role="entitled"]');
+const confirmedBalance = document.querySelector('[data-balance-role="confirmed"]');
+
+const notes = [
+  "Entitled Balance selected. The source entitlement amount is ready for confirmation.",
+  "Confirmed Balance selected. The confirmed amount is locked for downstream reconciliation.",
+  "Position Recon selected. Matching result is highlighted for position comparison.",
+  "Cash Recon selected. Cash statement and net amount are aligned.",
+  "Voucher Gen selected. The event has completed voucher generation."
+];
+
+function selectStep(index) {
+  cards.forEach((card, cardIndex) => {
+    card.classList.toggle("is-active", cardIndex === index);
+    card.classList.toggle("is-passed", cardIndex < index);
+  });
+
+  if (note) {
+    note.textContent = notes[index];
+  }
+}
+
+function normalizeAmount(value) {
+  return value.replace(/[^\d.-]/g, "");
+}
+
+function updateBalanceMismatchState() {
+  const isMismatch = normalizeAmount(entitledBalance.textContent) !== normalizeAmount(confirmedBalance.textContent);
+  entitledBalance.classList.toggle("is-mismatch", isMismatch);
+  confirmedBalance.classList.toggle("is-mismatch", isMismatch);
+}
+
+function setMarketLinkedState(isLinked) {
+  linkedMarketLabels.forEach((label) => {
+    label.classList.toggle("is-market-linked", isLinked);
+  });
+}
+
+cards.forEach((card, index) => {
+  card.addEventListener("click", () => selectStep(index));
+  card.addEventListener("keydown", (event) => {
+    const nextKeys = ["ArrowRight", "ArrowDown"];
+    const prevKeys = ["ArrowLeft", "ArrowUp"];
+
+    if (nextKeys.includes(event.key) || prevKeys.includes(event.key)) {
+      event.preventDefault();
+      const direction = nextKeys.includes(event.key) ? 1 : -1;
+      const nextIndex = (index + direction + cards.length) % cards.length;
+      cards[nextIndex].focus();
+      selectStep(nextIndex);
+    }
+  });
+});
+
+updateBalanceMismatchState();
+
+function openMarketModal() {
+  marketModal.classList.add("is-open");
+  marketModal.setAttribute("aria-hidden", "false");
+  const selectedRow = document.querySelector(".market-row.is-selected:not(.market-head)") || marketRows[0];
+  selectedRow.focus();
+}
+
+function closeMarketModal() {
+  marketModal.classList.remove("is-open");
+  marketModal.setAttribute("aria-hidden", "true");
+  searchMarketButton.focus();
+}
+
+function selectMarketRow(row) {
+  marketRows.forEach((marketRow) => {
+    marketRow.classList.toggle("is-selected", marketRow === row);
+  });
+  if (!Array.from(marketField.options).some((option) => option.value === row.dataset.market)) {
+    marketField.add(new Option(row.dataset.market, row.dataset.market));
+  }
+  marketField.value = row.dataset.market;
+  securityNameField.value = row.dataset.securityName;
+}
+
+searchMarketButton.addEventListener("click", openMarketModal);
+searchMarketButton.addEventListener("mouseenter", () => setMarketLinkedState(true));
+searchMarketButton.addEventListener("mouseleave", () => setMarketLinkedState(false));
+searchMarketButton.addEventListener("focus", () => setMarketLinkedState(true));
+searchMarketButton.addEventListener("blur", () => setMarketLinkedState(false));
+closeMarketButton.addEventListener("click", closeMarketModal);
+cancelMarketButton.addEventListener("click", closeMarketModal);
+
+marketModal.addEventListener("click", (event) => {
+  if (event.target === marketModal) {
+    closeMarketModal();
+  }
+});
+
+marketRows.forEach((row) => {
+  row.addEventListener("click", () => selectMarketRow(row));
+  row.addEventListener("dblclick", () => {
+    selectMarketRow(row);
+    confirmMarketButton.click();
+  });
+});
+
+confirmMarketButton.addEventListener("click", () => {
+  const selectedRow = document.querySelector(".market-row.is-selected:not(.market-head)") || marketRows[0];
+  selectMarketRow(selectedRow);
+  closeMarketModal();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && marketModal.classList.contains("is-open")) {
+    closeMarketModal();
+  }
+});
+
+</script>
+  </body>
+</html>
